@@ -110,3 +110,12 @@ lerna-debug.log*
 logs/
 tmp/
 temp/
+
+# ==============================
+# 本地备份与前端测试产物
+# ==============================
+/front-before/
+/rag_front-before/
+playwright-report/
+test-results/
+*.trace.zip
