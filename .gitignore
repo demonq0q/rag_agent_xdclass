@@ -30,6 +30,10 @@ dist/
 .ruff_cache/
 .tox/
 .nox/
+.hypothesis/
+.pytype/
+.dmypy.json
+dmypy.json
 .coverage
 .coverage.*
 htmlcov/
@@ -43,6 +47,10 @@ dist/
 dist-ssr/
 coverage/
 .vite/
+.npm/
+.parcel-cache/
+.turbo/
+.nyc_output/
 *.tsbuildinfo
 .eslintcache
 npm-debug.log*
@@ -59,6 +67,15 @@ lerna-debug.log*
 !.env.example
 !**/.env.example
 *.local
+*.secret
+*.token
+*.pid
+*.seed
+*.bak
+*.orig
+*.rej
+.direnv/
+.envrc
 *.pem
 *.key
 *.p12
@@ -82,6 +99,9 @@ lerna-debug.log*
 
 # 本地配置报告包含服务凭据，不纳入版本管理
 /docs/environment-check-report.md
+
+# 本地 API 密钥清单包含明文凭据，不纳入版本管理
+**/apiandkey.md
 
 # ==============================
 # 日志与临时文件

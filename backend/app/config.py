@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     app_version: str = '0.1.0'
     app_env: str = 'development'
     debug: bool = False
+    app_host: str = Field(default='0.0.0.0', alias='APP_HOST')
+    app_port: int = Field(default=8001, alias='APP_PORT')
     api_v1_prefix: str = '/api/v1'
     allowed_origins: list[str] = Field(default_factory=lambda: ['http://localhost:5173'])
     storage_root: str = Field(default='storage', alias='STORAGE_ROOT')
@@ -47,6 +49,14 @@ class Settings(BaseSettings):
     # LLM / Embedding 配置
     # ------------------------------
     dashscope_api_key: str = Field(alias='DASHSCOPE_API_KEY')
+    dashscope_http_base_url: str | None = Field(
+        default=None,
+        alias='DASHSCOPE_HTTP_BASE_URL',
+    )
+    dashscope_compatible_base_url: str | None = Field(
+        default=None,
+        alias='DASHSCOPE_COMPATIBLE_BASE_URL',
+    )
     model: str = Field(default='qwen-plus', alias='MODEL')
     embedding_model: str = Field(default='text-embedding-v1', alias='EMBEDDING_MODEL')
 
@@ -124,6 +134,19 @@ class Settings(BaseSettings):
             return [str(item).strip() for item in value if str(item).strip()]
 
         raise TypeError('allowed_origins must be a list or comma-separated string')
+
+    @field_validator('debug', mode='before')
+    @classmethod
+    def normalize_debug(cls, value: Any) -> Any:
+        """兼容部分运行环境把 DEBUG 写成 dev/release 模式名。"""
+
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in {'true', '1', 'yes', 'on', 'debug', 'dev', 'development'}:
+                return True
+            if normalized in {'false', '0', 'no', 'off', 'release', 'prod', 'production'}:
+                return False
+        return value
 
     @computed_field  # type: ignore[prop-decorator]
     @property

@@ -2,7 +2,7 @@
 
 ## 项目结构与模块组织
 
-后端位于 `backend/`。应用代码在 `backend/app` 下，按职责划分为：`api/v1`（FastAPI 路由）、`agent`（LangGraph 工作流与工具）、`core`（数据库、缓存、向量库和大模型客户端）、`models`、`schemas`、`services`、`rag` 与 `utils`。`backend/run.py` 是本地启动入口，`backend/storage/` 用于保存运行时上传文件。前端目录为 `front/rag_front`；当前检出内容包含 Vite 配置和依赖锁文件，但只有生成后的 `dist/` 资源，没有可见的 `src/` 目录。不要直接手工修改 `dist/` 文件。
+后端位于 `backend/`。应用代码在 `backend/app` 下，按职责划分为：`api/v1`（FastAPI 路由）、`agent`（LangGraph 工作流与工具）、`core`（数据库、缓存、向量库和大模型客户端）、`models`、`schemas`、`services`、`rag` 与 `utils`。`backend/run.py` 是本地启动入口，`backend/storage/` 用于保存运行时上传文件。前端目录为 `front/rag_front`，源码在 `src/`，构建产物在被忽略的 `dist/`；不要直接手工修改 `dist/` 文件。
 
 ## 构建、测试与开发命令
 
@@ -13,7 +13,7 @@ cd front/rag_front && npm run type-check
 cd front/rag_front && npm run build
 ```
 
-后端默认运行在 `http://127.0.0.1:8000`，可检查 `/health` 和 `/api/v1/docs`。前端开发服务器使用 Vite，并将 `/api/v1` 代理到后端。`npm run build` 会先执行类型检查，再生成生产构建包。
+后端本项目配置运行在 `http://127.0.0.1:8001`，可检查 `/health` 和 `/api/v1/docs`；`8000` 已被本机其他服务占用。前端开发服务器使用 Vite，并将 `/api/v1` 代理到后端。`npm run build` 会先执行类型检查，再生成生产构建包。
 
 ## 编码风格与命名约定
 

@@ -126,7 +126,10 @@ class OCRService:
 
         current_settings = get_settings()
         task_response = self._create_task(path)
-        task_id = str(task_response['result']['task_id'])
+        task_result = task_response.get('result')
+        if not isinstance(task_result, dict) or not task_result.get('task_id'):
+            raise RuntimeError('OCR task creation returned no task_id')
+        task_id = str(task_result['task_id'])
         markdown_url = self._poll_markdown_url(task_id)
         markdown_content = self._download_text(markdown_url)
         cleaned_markdown = clean_text(markdown_content)
@@ -248,6 +251,20 @@ class OCRService:
         }
         current_settings = get_settings()
         response = self._post_form(self._append_access_token(current_settings.ocr_task_url), payload)
+        error_code = response.get('error_code')
+        if error_code not in (None, 0, '0'):
+            raise RuntimeError(
+                'OCR task creation failed: '
+                f'error_code={error_code} '
+                f'error_msg={response.get("error_msg") or "unknown error"} '
+                f'log_id={response.get("log_id") or "unknown"}'
+            )
+        result = response.get('result')
+        if not isinstance(result, dict) or not result.get('task_id'):
+            raise RuntimeError(
+                'OCR task creation returned an invalid response: '
+                f'error_msg={response.get("error_msg") or "missing result.task_id"}'
+            )
         logger.info('[OCR] task created: file=%s response_keys=%s', file_path.name, list(response.keys()))
         return response
 
@@ -260,7 +277,17 @@ class OCRService:
                 self._append_access_token(current_settings.ocr_query_url),
                 {'task_id': task_id},
             )
+            error_code = query_response.get('error_code')
+            if error_code not in (None, 0, '0'):
+                raise RuntimeError(
+                    'OCR task query failed: '
+                    f'error_code={error_code} '
+                    f'error_msg={query_response.get("error_msg") or "unknown error"} '
+                    f'log_id={query_response.get("log_id") or "unknown"}'
+                )
             result = query_response.get('result') or {}
+            if not isinstance(result, dict):
+                raise RuntimeError('OCR task query returned an invalid result')
             status = str(result.get('status') or '').lower()
             logger.info('[OCR] task polling: task_id=%s status=%s', task_id, status or 'unknown')
 
@@ -326,17 +353,17 @@ def _resolve_ocr_access_token() -> str | None:
     """
 
     settings = get_settings()
-    if settings.ocr_access_token:
+    if not settings.ocr_client_id or not settings.ocr_client_secret:
         return settings.ocr_access_token
 
-    if not settings.ocr_client_id or not settings.ocr_client_secret:
-        return None
-
-    token_url = (
-        f'{settings.ocr_token_url}?grant_type=client_credentials'
-        f'&client_id={settings.ocr_client_id}'
-        f'&client_secret={settings.ocr_client_secret}'
+    token_query = urlencode(
+        {
+            'grant_type': 'client_credentials',
+            'client_id': settings.ocr_client_id,
+            'client_secret': settings.ocr_client_secret,
+        }
     )
+    token_url = f'{settings.ocr_token_url}?{token_query}'
     request = Request(
         url=token_url,
         data=''.encode('utf-8'),
@@ -353,6 +380,9 @@ def _resolve_ocr_access_token() -> str | None:
 
     access_token = str(payload.get('access_token') or '').strip()
     if not access_token:
+        if settings.ocr_access_token:
+            logger.warning('Failed to refresh OCR access token; using configured token as fallback')
+            return settings.ocr_access_token
         raise RuntimeError(f'Failed to obtain OCR access token: response={payload}')
 
     logger.info('[OCR] access token resolved via client credentials')
