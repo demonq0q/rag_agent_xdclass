@@ -1,8 +1,92 @@
-/.DS_Store
-/.idea
-/AGENTS.md
-/backend
-/docker-compose.local.yml
-/docs
-/front
-/runtime
+# ==============================
+# 操作系统与编辑器
+# ==============================
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
+
+# ==============================
+# Python / 后端
+# ==============================
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+ENV/
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.pyre/
+.ruff_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+pytestdebug.log
+
+# ==============================
+# 前端 / Node.js
+# ==============================
+node_modules/
+dist/
+dist-ssr/
+coverage/
+.vite/
+*.tsbuildinfo
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ==============================
+# 本地配置与敏感信息
+# ==============================
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.local
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# 本地服务编排文件不含明文凭据，允许纳入版本管理：
+# docker-compose.local.yml
+
+# ==============================
+# 本地数据、上传文件与运行时产物
+# ==============================
+/runtime/
+/backend/storage/
+*.sqlite
+*.sqlite3
+*.db
+*.db-shm
+*.db-wal
+
+# 本地配置报告包含服务凭据，不纳入版本管理
+/docs/environment-check-report.md
+
+# ==============================
+# 日志与临时文件
+# ==============================
+*.log
+logs/
+tmp/
+temp/
