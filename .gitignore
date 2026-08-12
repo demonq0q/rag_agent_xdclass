@@ -4,8 +4,7 @@
 .DS_Store
 Thumbs.db
 .idea/
-.vscode/*
-!.vscode/extensions.json
+**/.vscode/
 *.swp
 *.swo
 *~
@@ -99,6 +98,10 @@ lerna-debug.log*
 
 # 本地配置报告包含服务凭据，不纳入版本管理
 /docs/environment-check-report.md
+/docs/environment-*-report.md
+/docs/environment-config-audit.md
+/docs/interface-build-diagnostic-report.md
+/docs/git-change-summary.md
 
 # 本地 API 密钥清单包含明文凭据，不纳入版本管理
 **/apiandkey.md
@@ -119,3 +122,10 @@ temp/
 playwright-report/
 test-results/
 *.trace.zip
+
+# Vue 初始化模板残留，当前工作台没有引用
+/front/rag_front/README.md
+/front/rag_front/src/components/HelloWorld.vue
+/front/rag_front/src/components/TheWelcome.vue
+/front/rag_front/src/components/WelcomeItem.vue
+/front/rag_front/src/components/icons/

@@ -36,6 +36,7 @@
   - `md`
   - `pdf`
   - `docx`
+- 对扫描件、低文本密度 PDF、图片和复杂表格按需调用百度 PaddleOCR-VL，并回退到原生解析
 - 三种切分策略：
   - `structured`
   - `semi_structured`
@@ -93,6 +94,34 @@
 - Vue Router
 - Axios
 - Element Plus
+
+### 3.3 Docker 部署
+
+项目提供完整 Docker Compose 部署，包含 PostgreSQL、Redis、Milvus、FastAPI 后端和 Nginx 前端。后端和前端只绑定到宿主机 `127.0.0.1`，宿主机端口由 Docker 随机分配，避免与其他服务冲突。
+
+首次部署或重新构建：
+
+```bash
+cd /opt/rag_agent_xdclass
+chmod +x scripts/docker-deploy.sh
+./scripts/docker-deploy.sh
+```
+
+脚本会读取 `backend/.env`，启动并等待服务健康，然后只更新现有 Caddy 配置中 `rax.986889.xyz` 对应的上游端口；二级域名和 `/api/v1`、`/health` 路由保持不变。每次重启后若 Docker 重新分配端口，再执行一次脚本即可同步反代。
+
+查看随机端口和容器状态：
+
+```bash
+docker compose --env-file backend/.env -f docker-compose.yml ps
+docker compose --env-file backend/.env -f docker-compose.yml port web 80
+docker compose --env-file backend/.env -f docker-compose.yml port backend 8001
+```
+
+停止应用：
+
+```bash
+docker compose --env-file backend/.env -f docker-compose.yml down
+```
 
 ---
 
